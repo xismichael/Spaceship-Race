@@ -2,14 +2,20 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Moves the ship forward automatically along +Z. The player steers on X and Y
-/// inside fixed limits.
+/// Moves the ship forward automatically along +Z while the engine is on.
+/// The player steers on X and Y inside fixed limits.
 /// </summary>
 public class ShipController : MonoBehaviour
 {
     [Header("Forward motion")]
-    [Tooltip("Forward speed in units per second.")]
+    [Tooltip("Forward speed in units per second when the engine is on.")]
     public float forwardSpeed = 40f;
+    [Tooltip("How quickly the ship reaches the forward speed, in units per second squared.")]
+    public float acceleration = 30f;
+    [Tooltip("How quickly the ship stops when the engine is off, in units per second squared.")]
+    public float braking = 25f;
+    [Tooltip("When off, the ship slows to a stop and does not steer.")]
+    public bool engineOn = true;
 
     [Header("Steering")]
     [Tooltip("Maximum sideways and vertical speed in units per second.")]
@@ -26,7 +32,7 @@ public class ShipController : MonoBehaviour
     public float maxPitchDegrees = 20f;
 
     /// <summary>Current forward speed. Other scripts can read it.</summary>
-    public float CurrentSpeed => forwardSpeed;
+    public float CurrentSpeed { get; private set; }
 
     InputAction moveAction;
     Vector2 steerVelocity;
@@ -39,7 +45,11 @@ public class ShipController : MonoBehaviour
 
     void Update()
     {
-        Vector2 input = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
+        float targetSpeed = engineOn ? forwardSpeed : 0f;
+        float rate = targetSpeed > CurrentSpeed ? acceleration : braking;
+        CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, rate * Time.deltaTime);
+
+        Vector2 input = engineOn && moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         input = Vector2.ClampMagnitude(input, 1f);
 
         // Smooth the steering so the ship does not snap.
@@ -49,7 +59,7 @@ public class ShipController : MonoBehaviour
         Vector3 position = transform.position;
         position.x += steerVelocity.x * Time.deltaTime;
         position.y += steerVelocity.y * Time.deltaTime;
-        position.z += forwardSpeed * Time.deltaTime;
+        position.z += CurrentSpeed * Time.deltaTime;
 
         // Stop at the limits and remove the speed into the wall.
         if (Mathf.Abs(position.x) > limits.x)
