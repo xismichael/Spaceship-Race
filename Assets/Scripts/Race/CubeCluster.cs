@@ -42,8 +42,11 @@ public class CubeCluster : MonoBehaviour
     [Tooltip("One material, or more. With 'checkered' on, the grid cubes use the materials in turn.")]
     public Material[] materials;
     public bool checkered;
-    [Tooltip("Give each box a collider, so the ship can hit it.")]
+    [Tooltip("Give each box a trigger collider, so the ship can detect a hit.")]
     public bool addColliders = true;
+
+    /// <summary>The box around all pieces of the cluster, in local space.</summary>
+    public Bounds LocalBounds { get; private set; }
 
     struct Box
     {
@@ -148,11 +151,14 @@ public class CubeCluster : MonoBehaviour
             added++;
         }
 
+        var bounds = new Bounds(boxes[0].center, boxes[0].size);
         foreach (Box box in boxes)
         {
             Material material = materialCount > 0 ? materials[box.material % materialCount] : null;
             CreateBox(transform, box.center, box.size, material, addColliders);
+            bounds.Encapsulate(new Bounds(box.center, box.size));
         }
+        LocalBounds = bounds;
     }
 
     /// <summary>The cells of a rectangular frame in the XY plane, in order around the frame.</summary>
@@ -192,7 +198,8 @@ public class CubeCluster : MonoBehaviour
         var meshRenderer = box.AddComponent<MeshRenderer>();
         meshRenderer.sharedMaterial = material;
         meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        if (collider) box.AddComponent<BoxCollider>();
+        // A trigger collider: the ship detects the touch, but physics does not push it.
+        if (collider) box.AddComponent<BoxCollider>().isTrigger = true;
         return box;
     }
 

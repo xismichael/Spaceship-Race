@@ -15,12 +15,28 @@ public class FollowCamera : MonoBehaviour
     public float followResponse = 5f;
     [Tooltip("How far ahead of the target the camera looks.")]
     public float lookAhead = 20f;
+    [Tooltip("Extra field of view in degrees when the ship is at 2 times its normal speed. This shows a boost.")]
+    public float boostFieldOfView = 22f;
+    [Tooltip("Field of view that the camera loses when the ship is stopped. This shows a slow ship.")]
+    public float slowFieldOfView = 12f;
+    [Tooltip("How far the camera shakes when the ship hits an obstacle.")]
+    public float hitShake = 0.7f;
+    [Tooltip("Length of the shake in seconds.")]
+    public float hitShakeSeconds = 0.45f;
 
     Vector2 lateral;
+    Camera followCamera;
+    ShipController ship;
+    float baseFieldOfView;
+    float shakeTimer;
 
     void Start()
     {
         if (target == null) return;
+        followCamera = GetComponent<Camera>();
+        ship = target.GetComponent<ShipController>();
+        if (followCamera != null) baseFieldOfView = followCamera.fieldOfView;
+        if (ship != null) ship.HitTaken += StartShake;
         lateral = new Vector2(target.position.x, target.position.y) * lateralFollow;
         Apply();
     }
@@ -32,6 +48,23 @@ public class FollowCamera : MonoBehaviour
         float blend = 1f - Mathf.Exp(-followResponse * Time.deltaTime);
         lateral = Vector2.Lerp(lateral, wanted, blend);
         Apply();
+
+        if (followCamera != null && ship != null && ship.forwardSpeed > 0f)
+        {
+            float extraSpeed = ship.CurrentSpeed / ship.forwardSpeed - 1f;
+            float wantedFieldOfView = baseFieldOfView + extraSpeed * (extraSpeed > 0f ? boostFieldOfView : slowFieldOfView);
+            followCamera.fieldOfView = Mathf.Lerp(followCamera.fieldOfView, wantedFieldOfView, blend);
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (ship != null) ship.HitTaken -= StartShake;
+    }
+
+    void StartShake()
+    {
+        shakeTimer = hitShakeSeconds;
     }
 
     void Apply()
@@ -40,6 +73,14 @@ public class FollowCamera : MonoBehaviour
             lateral.x + offset.x,
             lateral.y + offset.y,
             target.position.z + offset.z);
+
+        // A short shake that gets weaker, after an obstacle hit.
+        if (shakeTimer > 0f && hitShakeSeconds > 0f)
+        {
+            shakeTimer -= Time.deltaTime;
+            float strength = hitShake * Mathf.Clamp01(shakeTimer / hitShakeSeconds);
+            transform.position += (Vector3)(Random.insideUnitCircle * strength);
+        }
 
         Vector3 lookPoint = new Vector3(lateral.x, lateral.y, target.position.z + lookAhead);
         transform.rotation = Quaternion.LookRotation(lookPoint - transform.position, Vector3.up);

@@ -8405,6 +8405,10 @@ MonoBehaviour:
   lateralFollow: 0.7
   followResponse: 5
   lookAhead: 20
+  boostFieldOfView: 22
+  slowFieldOfView: 12
+  hitShake: 0.7
+  hitShakeSeconds: 0.45
 --- !u!114 &678199522
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15155,9 +15159,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipController
   forwardSpeed: 40
-  acceleration: 30
+  acceleration: 15
   braking: 25
   engineOn: 1
+  safeSecondsAfterHit: 1.5
+  stunSecondsAfterHit: 0.5
+  boostAcceleration: 60
   steerSpeed: 18
   steerResponse: 6
   limits: {x: 14, y: 8}
@@ -15210,8 +15217,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.2, y: 0.9, z: 3.6}
-  m_Center: {x: 0, y: 0.05, z: -0.1}
+  m_Size: {x: 3.6, y: 0.8, z: 3.6}
+  m_Center: {x: 0, y: 0.05, z: 0.1}
 --- !u!1 &1290319285
 GameObject:
   m_ObjectHideFlags: 0
@@ -17229,6 +17236,66 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1477665735}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1489836753
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1489836755}
+  - component: {fileID: 1489836754}
+  m_Layer: 0
+  m_Name: Course
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1489836754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1489836753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 644962836a9bd4f4ba411dc5059d96d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CourseBuilder
+  seed: 7
+  startGate: {fileID: 720589302}
+  finishGate: {fileID: 1864388324}
+  areaHalfSize: {x: 14, y: 8}
+  gateMargin: {x: 90, y: 70}
+  rowSpacing: {x: 48, y: 27}
+  clusterCells: {x: 4, y: 14}
+  cellSize: {x: 1.3, y: 2.3}
+  obstacleMaterial: {fileID: 2100000, guid: 2359271e5c2d146119b1e4088cb3dca0, type: 2}
+  gapHalfSize: {x: 4.2, y: 2.8}
+  gapStep: 6
+  ringEveryRows: 4
+  ringMaterial: {fileID: 2100000, guid: df0773719350c41ab9f9d2de5bb18980, type: 2}
+  ringUsedMaterial: {fileID: 2100000, guid: 8eccf73dbec8c40338b982f7469bd6ef, type: 2}
+  scenery: 1
+  sceneryDistance: {x: 34, y: 80}
+--- !u!4 &1489836755
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1489836753}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1504068210
 GameObject:
   m_ObjectHideFlags: 0
@@ -24984,3 +25051,4 @@ SceneRoots:
   - {fileID: 1864388324}
   - {fileID: 1930684650}
   - {fileID: 1196478640}
+  - {fileID: 1489836755}

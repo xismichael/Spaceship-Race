@@ -11,11 +11,19 @@ public class ShipController : MonoBehaviour
     [Tooltip("Forward speed in units per second when the engine is on.")]
     public float forwardSpeed = 40f;
     [Tooltip("How quickly the ship reaches the forward speed, in units per second squared.")]
-    public float acceleration = 30f;
+    public float acceleration = 15f;
     [Tooltip("How quickly the ship stops when the engine is off, in units per second squared.")]
     public float braking = 25f;
     [Tooltip("When off, the ship slows to a stop and does not steer.")]
     public bool engineOn = true;
+
+    [Header("Hits and boosts")]
+    [Tooltip("After a hit, the ship cannot take a second hit for this many seconds.")]
+    public float safeSecondsAfterHit = 1.5f;
+    [Tooltip("After a hit, the ship stays slow for this many seconds before it accelerates again.")]
+    public float stunSecondsAfterHit = 0.5f;
+    [Tooltip("How quickly the ship reaches the boost speed, in units per second squared.")]
+    public float boostAcceleration = 60f;
 
     [Header("Steering")]
     [Tooltip("Maximum sideways and vertical speed in units per second.")]
@@ -34,8 +42,19 @@ public class ShipController : MonoBehaviour
     /// <summary>Current forward speed. Other scripts can read it.</summary>
     public float CurrentSpeed { get; private set; }
 
+    /// <summary>True while a boost is active.</summary>
+    public bool Boosting => boostTimer > 0f;
+
+    /// <summary>Raised each time an obstacle hit decreases the speed.</summary>
+    public event System.Action HitTaken;
+
     InputAction moveAction;
     Vector2 steerVelocity;
+    float boostMultiplier = 1f;
+    float boostTimer;
+    float safeTimer;
+    float stunTimer;
+    Renderer[] modelRenderers;
 
     void OnEnable()
     {
@@ -43,10 +62,50 @@ public class ShipController : MonoBehaviour
         moveAction?.Enable();
     }
 
+    void Start()
+    {
+        if (model != null) modelRenderers = model.GetComponentsInChildren<Renderer>();
+    }
+
+    /// <summary>
+    /// Sets the speed to a fixed value after a hit and stops an active boost.
+    /// Returns false if the ship is still safe from the last hit.
+    /// </summary>
+    public bool Hit(float speedAfterHit)
+    {
+        if (safeTimer > 0f || !engineOn) return false;
+        CurrentSpeed = Mathf.Min(CurrentSpeed, speedAfterHit);
+        boostTimer = 0f;
+        safeTimer = safeSecondsAfterHit;
+        stunTimer = stunSecondsAfterHit;
+        HitTaken?.Invoke();
+        return true;
+    }
+
+    /// <summary>Increases the speed to a multiple of the normal speed for a number of seconds.</summary>
+    public void Boost(float speedMultiplier, float seconds)
+    {
+        if (!engineOn) return;
+        boostMultiplier = speedMultiplier;
+        boostTimer = seconds;
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        Obstacle obstacle = other.GetComponentInParent<Obstacle>();
+        if (obstacle != null) Hit(obstacle.speedAfterHit);
+    }
+
     void Update()
     {
-        float targetSpeed = engineOn ? forwardSpeed : 0f;
-        float rate = targetSpeed > CurrentSpeed ? acceleration : braking;
+        if (boostTimer > 0f) boostTimer -= Time.deltaTime;
+        if (safeTimer > 0f) safeTimer -= Time.deltaTime;
+        if (stunTimer > 0f) stunTimer -= Time.deltaTime;
+        ShowBlink();
+
+        float targetSpeed = !engineOn ? 0f : Boosting ? forwardSpeed * boostMultiplier : forwardSpeed;
+        float rate = targetSpeed < CurrentSpeed ? braking : Boosting ? boostAcceleration : acceleration;
+        if (stunTimer > 0f && targetSpeed > CurrentSpeed) rate = 0f;
         CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, rate * Time.deltaTime);
 
         Vector2 input = engineOn && moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
@@ -80,5 +139,14 @@ public class ShipController : MonoBehaviour
             float pitch = -steerVelocity.y / steerSpeed * maxPitchDegrees;
             model.localRotation = Quaternion.Euler(pitch, 0f, roll);
         }
+    }
+
+    /// <summary>The ship blinks while it is safe after a hit.</summary>
+    void ShowBlink()
+    {
+        if (modelRenderers == null) return;
+        bool visible = safeTimer <= 0f || Mathf.FloorToInt(safeTimer * 12f) % 2 == 0;
+        if (modelRenderers.Length > 0 && modelRenderers[0].enabled == visible) return;
+        foreach (Renderer modelRenderer in modelRenderers) modelRenderer.enabled = visible;
     }
 }
