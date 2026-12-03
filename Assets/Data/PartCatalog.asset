@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13f46eb51cece4176ade7c9995f85def, type: 3}
+  m_Name: PartCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::PartCatalog
+  baseStats:
+    topSpeed: 3
+    acceleration: 3
+    handling: 3
+    weight: 3
+  parts:
+  - {fileID: 11400000, guid: 8e6f08de3fe464622b522db6b5c8b5b7, type: 2}
+  - {fileID: 11400000, guid: 64768c8b240024fea84f863db0cdf6cf, type: 2}
+  - {fileID: 11400000, guid: ffe1e2ef39c714ced972fe7dce6bdae6, type: 2}
+  - {fileID: 11400000, guid: 9b2bc5820f3404db98a88764251f5be8, type: 2}
+  - {fileID: 11400000, guid: 4a50712f85c5941aaa8f12ac54de6285, type: 2}
+  - {fileID: 11400000, guid: 1bdf7a6574118427598a194a0babc18d, type: 2}
+  - {fileID: 11400000, guid: df2f41807f7ae45c884d579a7ae45de5, type: 2}
+  - {fileID: 11400000, guid: a18b98d55d3074f5a87c1943f309c20f, type: 2}
+  - {fileID: 11400000, guid: d37c6b1948ea74ee09a32807eb006fe7, type: 2}

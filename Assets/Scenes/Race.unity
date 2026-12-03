@@ -15887,6 +15887,7 @@ GameObject:
   - component: {fileID: 1277461040}
   - component: {fileID: 1277461039}
   - component: {fileID: 1277461038}
+  - component: {fileID: 1277461041}
   m_Layer: 0
   m_Name: Ship
   m_TagString: Untagged
@@ -15929,6 +15930,7 @@ MonoBehaviour:
   safeSecondsAfterHit: 1.5
   stunSecondsAfterHit: 0.5
   boostAcceleration: 60
+  hitSpeedScale: 1
   steerSpeed: 18
   steerResponse: 6
   limits: {x: 14, y: 8}
@@ -15983,6 +15985,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.6, y: 0.8, z: 3.6}
   m_Center: {x: 0, y: 0.05, z: 0.1}
+--- !u!114 &1277461041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1277461036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26edcad79c8844850947dc980b1f034f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipStatsApplier
+  forwardSpeed: {x: 34, y: 46}
+  acceleration: {x: 10, y: 22}
+  steerSpeed: {x: 12, y: 24}
+  steerResponse: {x: 4, y: 8}
+  hitSpeedScale: {x: 0.6, y: 1.5}
+  steerScale: {x: 1.1, y: 0.9}
 --- !u!1 &1290319285
 GameObject:
   m_ObjectHideFlags: 0
@@ -18418,7 +18438,7 @@ MonoBehaviour:
   cellSize: {x: 1.3, y: 2.3}
   obstacleMaterial: {fileID: 2100000, guid: 2359271e5c2d146119b1e4088cb3dca0, type: 2}
   gapHalfSize: {x: 4.2, y: 2.8}
-  gapStep: 6
+  gapStep: 4.5
   ringEveryRows: 4
   ringMaterial: {fileID: 2100000, guid: df0773719350c41ab9f9d2de5bb18980, type: 2}
   ringUsedMaterial: {fileID: 2100000, guid: 8eccf73dbec8c40338b982f7469bd6ef, type: 2}

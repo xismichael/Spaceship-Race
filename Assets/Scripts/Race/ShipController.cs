@@ -24,6 +24,8 @@ public class ShipController : MonoBehaviour
     public float stunSecondsAfterHit = 0.5f;
     [Tooltip("How quickly the ship reaches the boost speed, in units per second squared.")]
     public float boostAcceleration = 60f;
+    [Tooltip("Multiplies the speed that an obstacle leaves the ship with. A heavy ship has a larger value.")]
+    public float hitSpeedScale = 1f;
 
     [Header("Steering")]
     [Tooltip("Maximum sideways and vertical speed in units per second.")]
@@ -76,7 +78,7 @@ public class ShipController : MonoBehaviour
     public bool Hit(float speedAfterHit)
     {
         if (safeTimer > 0f || !engineOn) return false;
-        CurrentSpeed = Mathf.Min(CurrentSpeed, speedAfterHit);
+        CurrentSpeed = Mathf.Min(CurrentSpeed, speedAfterHit * hitSpeedScale);
         boostTimer = 0f;
         safeTimer = safeSecondsAfterHit;
         stunTimer = stunSecondsAfterHit;

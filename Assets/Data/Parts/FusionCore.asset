@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e25fa89622ce45d19bc18a0e5a12b77, type: 3}
+  m_Name: FusionCore
+  m_EditorClassIdentifier: Assembly-CSharp::ShipPart
+  displayName: Fusion Core
+  category: 0
+  statChange:
+    topSpeed: 2
+    acceleration: -1
+    handling: -1
+    weight: 1

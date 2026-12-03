@@ -30,7 +30,7 @@ public class CourseBuilder : MonoBehaviour
     [Tooltip("Half-size of the gap that stays open for the ship in each row (X, Y).")]
     public Vector2 gapHalfSize = new Vector2(4.2f, 2.8f);
     [Tooltip("Largest sideways move of the gap from one row to the next.")]
-    public float gapStep = 6f;
+    public float gapStep = 4.5f;
 
     [Header("Boost rings")]
     [Tooltip("One ring after each group of this many rows. 0 = no rings.")]

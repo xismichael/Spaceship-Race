@@ -25,6 +25,14 @@ public class PartSelectorRow : MonoBehaviour
         Refresh();
     }
 
+    /// <summary>Replaces the options of this row and selects one of them.</summary>
+    public void SetOptions(string[] newOptions, int selectedIndex)
+    {
+        options = newOptions;
+        index = options != null && options.Length > 0 ? Mathf.Clamp(selectedIndex, 0, options.Length - 1) : 0;
+        Refresh();
+    }
+
     void Step(int direction)
     {
         if (options == null || options.Length == 0) return;
