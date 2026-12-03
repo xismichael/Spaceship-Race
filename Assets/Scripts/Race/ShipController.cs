@@ -47,6 +47,8 @@ public class ShipController : MonoBehaviour
 
     /// <summary>Raised each time an obstacle hit decreases the speed.</summary>
     public event System.Action HitTaken;
+    /// <summary>Raised each time a boost starts.</summary>
+    public event System.Action BoostStarted;
 
     InputAction moveAction;
     Vector2 steerVelocity;
@@ -88,6 +90,7 @@ public class ShipController : MonoBehaviour
         if (!engineOn) return;
         boostMultiplier = speedMultiplier;
         boostTimer = seconds;
+        BoostStarted?.Invoke();
     }
 
     void OnTriggerEnter(Collider other)

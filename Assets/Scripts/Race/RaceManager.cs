@@ -27,9 +27,31 @@ public class RaceManager : MonoBehaviour
     public bool TimerRunning { get; private set; }
     /// <summary>Race time in seconds.</summary>
     public float ElapsedTime { get; private set; }
+    /// <summary>Number of obstacle hits in this race.</summary>
+    public int HitCount { get; private set; }
+    /// <summary>Number of boost rings used in this race.</summary>
+    public int BoostCount { get; private set; }
 
     /// <summary>Raised one time at the finish gate, with the final time in seconds.</summary>
     public event System.Action<float> RaceFinished;
+
+    void OnEnable()
+    {
+        if (ship == null) return;
+        ship.HitTaken += CountHit;
+        ship.BoostStarted += CountBoost;
+    }
+
+    void OnDisable()
+    {
+        if (ship == null) return;
+        ship.HitTaken -= CountHit;
+        ship.BoostStarted -= CountBoost;
+    }
+
+    void CountHit() => HitCount++;
+
+    void CountBoost() => BoostCount++;
 
     void Start()
     {
