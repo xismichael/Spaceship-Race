@@ -23,14 +23,14 @@ public static class ActiveShipStats
                     PlayerPrefs.GetFloat(Prefix + "TopSpeed", fallback.topSpeed),
                     PlayerPrefs.GetFloat(Prefix + "Acceleration", fallback.acceleration),
                     PlayerPrefs.GetFloat(Prefix + "Handling", fallback.handling),
-                    PlayerPrefs.GetFloat(Prefix + "Weight", fallback.weight)).Clamped();
+                    PlayerPrefs.GetFloat(Prefix + "Weight", fallback.weight));
                 loaded = true;
             }
             return current;
         }
         set
         {
-            current = value.Clamped();
+            current = value;
             loaded = true;
             PlayerPrefs.SetFloat(Prefix + "TopSpeed", current.topSpeed);
             PlayerPrefs.SetFloat(Prefix + "Acceleration", current.acceleration);

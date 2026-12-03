@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipPart
   displayName: Swept Wings
   category: 1
+  prefab: {fileID: 5349354920416010137, guid: 1047f26ef8e6c4196877dcdc02b2c90d, type: 3}
   statChange:
-    topSpeed: 1
-    acceleration: -1
-    handling: 0
+    topSpeed: 2
+    acceleration: 1
+    handling: 1
     weight: 0

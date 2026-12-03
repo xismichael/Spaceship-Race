@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipPart
   displayName: Plasma Thruster
   category: 0
+  prefab: {fileID: 6591256132480346570, guid: ed6de68b73ffe410784160dcea4cd3fe, type: 3}
   statChange:
-    topSpeed: 1
-    acceleration: 0
-    handling: -1
+    topSpeed: 3
+    acceleration: 1
+    handling: 0
     weight: 0

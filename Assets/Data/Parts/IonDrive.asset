@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipPart
   displayName: Ion Drive
   category: 0
+  prefab: {fileID: 6799470470667550978, guid: a3ff591e0e78249da87e6130e18474dc, type: 3}
   statChange:
-    topSpeed: 0
-    acceleration: 1
-    handling: 0
-    weight: -1
+    topSpeed: 1
+    acceleration: 2
+    handling: 1
+    weight: 0

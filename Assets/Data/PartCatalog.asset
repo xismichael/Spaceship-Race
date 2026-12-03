@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: PartCatalog
   m_EditorClassIdentifier: Assembly-CSharp::PartCatalog
   baseStats:
-    topSpeed: 3
-    acceleration: 3
-    handling: 3
-    weight: 3
+    topSpeed: 1
+    acceleration: 1
+    handling: 1
+    weight: 1
+  pointsPerPart: 4
   parts:
   - {fileID: 11400000, guid: 8e6f08de3fe464622b522db6b5c8b5b7, type: 2}
   - {fileID: 11400000, guid: 64768c8b240024fea84f863db0cdf6cf, type: 2}
@@ -27,3 +28,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: df2f41807f7ae45c884d579a7ae45de5, type: 2}
   - {fileID: 11400000, guid: a18b98d55d3074f5a87c1943f309c20f, type: 2}
   - {fileID: 11400000, guid: d37c6b1948ea74ee09a32807eb006fe7, type: 2}
+  - {fileID: 11400000, guid: 51a2e7dc90f524174a9024c6c7c80481, type: 2}
+  - {fileID: 11400000, guid: a8b9346ef9e194db2bc89ce8a69aabf4, type: 2}
+  - {fileID: 11400000, guid: 37991eb1f64dd4f70a5e03cf93f22003, type: 2}
+  - {fileID: 11400000, guid: 224f0368f9ab84c1ea3ef53a8ad74e09, type: 2}
+  - {fileID: 11400000, guid: 1d56ea237fa1b4dd29f0327f6f137ed1, type: 2}
+  - {fileID: 11400000, guid: bf409babf075d430f877f9d6fd48e61f, type: 2}
+  - {fileID: 11400000, guid: 4126f7ae031b3461187f46083f8cc31f, type: 2}
+  - {fileID: 11400000, guid: 4fd416a9a79d241c5ade2fa94b25c998, type: 2}
+  - {fileID: 11400000, guid: 6bc8c03eac7074ac58c9b23dea10f5e4, type: 2}

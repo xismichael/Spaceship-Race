@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipPart
   displayName: Fusion Core
   category: 0
+  prefab: {fileID: 629535386157820621, guid: 55767ed61894f4b679c6c160a5371438, type: 3}
   statChange:
     topSpeed: 2
-    acceleration: -1
-    handling: -1
+    acceleration: 1
+    handling: 0
     weight: 1

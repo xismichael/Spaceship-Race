@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipPart
   displayName: Delta Wings
   category: 1
+  prefab: {fileID: 6988440221576234041, guid: b196e81dd9a854d4cb403b9f07b55c40, type: 3}
   statChange:
-    topSpeed: -1
+    topSpeed: 1
     acceleration: 0
-    handling: 1
-    weight: 0
+    handling: 2
+    weight: 1

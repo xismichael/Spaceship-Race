@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e25fa89622ce45d19bc18a0e5a12b77, type: 3}
+  m_Name: ForwardWings
+  m_EditorClassIdentifier: Assembly-CSharp::ShipPart
+  displayName: Forward Wings
+  category: 1
+  prefab: {fileID: 5166049097855350927, guid: 9228f9c45a5e04b95b6fb9d234cac67b, type: 3}
+  statChange:
+    topSpeed: 0
+    acceleration: 1
+    handling: 3
+    weight: 0

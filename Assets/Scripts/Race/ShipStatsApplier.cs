@@ -1,28 +1,37 @@
 using UnityEngine;
 
 /// <summary>
-/// Changes the ship stats (1 to 5) into the flight numbers of the ship
+/// Changes the ship stats (points) into the flight numbers of the ship
 /// controller. This is the only place where a stat gets its meaning in the
-/// race. To change the balance, change the ranges here.
+/// race. Each stat has a value for a ship with no parts, and a change for
+/// each point above that. There is no upper limit.
+/// To change the balance, change the numbers here.
 /// </summary>
 [RequireComponent(typeof(ShipController))]
 public class ShipStatsApplier : MonoBehaviour
 {
     [Header("Top Speed: forward speed")]
-    public Vector2 forwardSpeed = new Vector2(34f, 46f);
+    public float baseForwardSpeed = 34f;
+    public float forwardSpeedPerPoint = 2.5f;
 
     [Header("Acceleration: speed gain per second")]
-    public Vector2 acceleration = new Vector2(10f, 22f);
+    public float baseAcceleration = 10f;
+    public float accelerationPerPoint = 2.5f;
 
     [Header("Handling: steering")]
-    public Vector2 steerSpeed = new Vector2(12f, 24f);
-    public Vector2 steerResponse = new Vector2(4f, 8f);
+    public float baseSteerSpeed = 12f;
+    public float steerSpeedPerPoint = 2.5f;
+    public float baseSteerResponse = 4f;
+    public float steerResponsePerPoint = 0.8f;
 
     [Header("Weight: light to heavy")]
     [Tooltip("A heavy ship keeps more speed after a hit.")]
-    public Vector2 hitSpeedScale = new Vector2(0.6f, 1.5f);
-    [Tooltip("A heavy ship steers more slowly.")]
-    public Vector2 steerScale = new Vector2(1.1f, 0.9f);
+    public float baseHitSpeedScale = 0.6f;
+    public float hitSpeedScalePerPoint = 0.2f;
+    [Tooltip("A heavy ship steers more slowly. Each point removes this fraction of the steer speed.")]
+    public float steerLossPerPoint = 0.03f;
+    [Tooltip("The steer speed never goes below this fraction.")]
+    public float smallestSteerScale = 0.6f;
 
     void Awake()
     {
@@ -33,14 +42,17 @@ public class ShipStatsApplier : MonoBehaviour
     public void Apply(ShipStats stats)
     {
         var ship = GetComponent<ShipController>();
-        float weight = ShipStats.Fraction(stats.weight);
+        float speed = ShipStats.PointsAboveBase(stats.topSpeed);
+        float acceleration = ShipStats.PointsAboveBase(stats.acceleration);
+        float handling = ShipStats.PointsAboveBase(stats.handling);
+        float weight = ShipStats.PointsAboveBase(stats.weight);
 
-        ship.forwardSpeed = Blend(forwardSpeed, stats.topSpeed);
-        ship.acceleration = Blend(acceleration, stats.acceleration);
-        ship.steerSpeed = Blend(steerSpeed, stats.handling) * Mathf.Lerp(steerScale.x, steerScale.y, weight);
-        ship.steerResponse = Blend(steerResponse, stats.handling);
-        ship.hitSpeedScale = Mathf.Lerp(hitSpeedScale.x, hitSpeedScale.y, weight);
+        float steerScale = Mathf.Max(smallestSteerScale, 1f - steerLossPerPoint * weight);
+
+        ship.forwardSpeed = baseForwardSpeed + forwardSpeedPerPoint * speed;
+        ship.acceleration = baseAcceleration + accelerationPerPoint * acceleration;
+        ship.steerSpeed = (baseSteerSpeed + steerSpeedPerPoint * handling) * steerScale;
+        ship.steerResponse = baseSteerResponse + steerResponsePerPoint * handling;
+        ship.hitSpeedScale = baseHitSpeedScale + hitSpeedScalePerPoint * weight;
     }
-
-    static float Blend(Vector2 range, float stat) => Mathf.Lerp(range.x, range.y, ShipStats.Fraction(stat));
 }

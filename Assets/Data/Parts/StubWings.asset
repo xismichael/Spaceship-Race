@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipPart
   displayName: Stub Wings
   category: 1
+  prefab: {fileID: 8857636919827295285, guid: 34eec684a7eb14fd7873a27c40d3b9bf, type: 3}
   statChange:
     topSpeed: 0
-    acceleration: 1
-    handling: -1
-    weight: -1
+    acceleration: 2
+    handling: 1
+    weight: 1

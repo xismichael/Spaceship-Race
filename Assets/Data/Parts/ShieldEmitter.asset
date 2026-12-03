@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipPart
   displayName: Shield Emitter
   category: 2
+  prefab: {fileID: 7722479194347255669, guid: 73c87f5d2077943fcbfdcf40a3c1a74c, type: 3}
   statChange:
-    topSpeed: -1
+    topSpeed: 0
     acceleration: 0
-    handling: 0
-    weight: 1
+    handling: 1
+    weight: 3

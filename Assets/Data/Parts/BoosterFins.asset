@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipPart
   displayName: Booster Fins
   category: 2
+  prefab: {fileID: 1358686656941622547, guid: 93395c03e64584d5cb32873d30fb0dfc, type: 3}
   statChange:
-    topSpeed: 0
-    acceleration: 2
+    topSpeed: 1
+    acceleration: 3
     handling: 0
-    weight: -1
+    weight: 0
