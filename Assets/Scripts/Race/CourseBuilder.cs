@@ -12,7 +12,9 @@ public class CourseBuilder : MonoBehaviour
     [Header("Course")]
     public Transform startGate;
     public Transform finishGate;
-    [Tooltip("Half-size of the area the ship can move in (X, Y).")]
+    [Tooltip("The centre line of the course. Optional: without it, the course is straight.")]
+    public CoursePath path;
+    [Tooltip("Half-size of the area the ship can move in (X, Y), around the centre line.")]
     public Vector2 areaHalfSize = new Vector2(14f, 8f);
     [Tooltip("Empty distance after the start gate and before the finish gate.")]
     public Vector2 gateMargin = new Vector2(90f, 70f);
@@ -84,7 +86,8 @@ public class CourseBuilder : MonoBehaviour
             gap.x = Mathf.Clamp(gap.x + Range(random, -gapStep, gapStep), -areaHalfSize.x * 0.8f, areaHalfSize.x * 0.8f);
             gap.y = Mathf.Clamp(gap.y + Range(random, -gapStep, gapStep), -areaHalfSize.y * 0.8f, areaHalfSize.y * 0.8f);
 
-            FreePath.Add(new Vector3(gap.x, gap.y, z));
+            Vector2 center = CenterAt(z);
+            FreePath.Add(new Vector3(center.x + gap.x, center.y + gap.y, z));
 
             int clusters = 1 + (Next(random) < progress ? 1 : 0) + (Next(random) < progress * 0.6f ? 1 : 0);
             for (int i = 0; i < clusters; i++) AddObstacle(random, z, progress, gap);
@@ -123,7 +126,8 @@ public class CourseBuilder : MonoBehaviour
                       && Mathf.Abs(position.y + bounds.center.y - gap.y) < bounds.extents.y + gapHalfSize.y;
             if (inGap) continue;
 
-            cluster.transform.localPosition = position;
+            // The gap test uses positions around the centre line. Now move the cluster to the line.
+            cluster.transform.localPosition = position + (Vector3)CenterAt(position.z);
             cluster.gameObject.AddComponent<Obstacle>();
             ObstacleCount++;
             BoxCount += cluster.transform.childCount;
@@ -151,7 +155,7 @@ public class CourseBuilder : MonoBehaviour
         cluster.transform.localPosition = new Vector3(
             Range(random, -areaHalfSize.x * 0.75f, areaHalfSize.x * 0.75f),
             Range(random, -areaHalfSize.y * 0.7f, areaHalfSize.y * 0.7f),
-            z);
+            z) + (Vector3)CenterAt(z);
 
         // The trigger covers the opening of the frame.
         var trigger = cluster.gameObject.AddComponent<BoxCollider>();
@@ -179,10 +183,14 @@ public class CourseBuilder : MonoBehaviour
 
         float angle = Range(random, 0f, Mathf.PI * 2f);
         float distance = Range(random, sceneryDistance.x, sceneryDistance.y);
+        float sceneryZ = z + Range(random, -15f, 15f);
         cluster.transform.localPosition = new Vector3(
-            Mathf.Cos(angle) * distance, Mathf.Sin(angle) * distance, z + Range(random, -15f, 15f));
+            Mathf.Cos(angle) * distance, Mathf.Sin(angle) * distance, sceneryZ) + (Vector3)CenterAt(sceneryZ);
         BoxCount += cluster.transform.childCount;
     }
+
+    /// <summary>The centre of the course at a position along Z.</summary>
+    Vector2 CenterAt(float z) => path != null ? path.CenterAt(z) : Vector2.zero;
 
     CubeCluster NewCluster(string name, System.Random random)
     {

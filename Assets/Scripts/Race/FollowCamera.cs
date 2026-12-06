@@ -2,11 +2,14 @@ using UnityEngine;
 
 /// <summary>
 /// Follows a target from behind. The camera stays locked on Z and follows
-/// X and Y with a small delay, so steering is visible.
+/// X and Y with a small delay, so steering is visible. With a course path,
+/// the camera stays on the path and looks along it.
 /// </summary>
 public class FollowCamera : MonoBehaviour
 {
     public Transform target;
+    [Tooltip("The centre line of the course. Optional.")]
+    public CoursePath path;
     [Tooltip("Camera position relative to the target.")]
     public Vector3 offset = new Vector3(0f, 2.4f, -8.5f);
     [Tooltip("How much of the target's X and Y movement the camera follows (0 to 1).")]
@@ -37,14 +40,25 @@ public class FollowCamera : MonoBehaviour
         ship = target.GetComponent<ShipController>();
         if (followCamera != null) baseFieldOfView = followCamera.fieldOfView;
         if (ship != null) ship.HitTaken += StartShake;
-        lateral = new Vector2(target.position.x, target.position.y) * lateralFollow;
+        lateral = Wanted();
         Apply();
+    }
+
+    /// <summary>The centre of the course at a position along Z.</summary>
+    Vector2 CenterAt(float z) => path != null ? path.CenterAt(z) : Vector2.zero;
+
+    /// <summary>The camera follows all of the path, and a part of the steering.</summary>
+    Vector2 Wanted()
+    {
+        Vector2 center = CenterAt(target.position.z);
+        Vector2 position = new Vector2(target.position.x, target.position.y);
+        return center + (position - center) * lateralFollow;
     }
 
     void LateUpdate()
     {
         if (target == null) return;
-        Vector2 wanted = new Vector2(target.position.x, target.position.y) * lateralFollow;
+        Vector2 wanted = Wanted();
         float blend = 1f - Mathf.Exp(-followResponse * Time.deltaTime);
         lateral = Vector2.Lerp(lateral, wanted, blend);
         Apply();
@@ -82,7 +96,9 @@ public class FollowCamera : MonoBehaviour
             transform.position += (Vector3)(Random.insideUnitCircle * strength);
         }
 
-        Vector3 lookPoint = new Vector3(lateral.x, lateral.y, target.position.z + lookAhead);
+        // Look at the place where the path goes, so the camera turns into each curve.
+        Vector2 turn = CenterAt(target.position.z + lookAhead) - CenterAt(target.position.z);
+        Vector3 lookPoint = new Vector3(lateral.x + turn.x, lateral.y + turn.y, target.position.z + lookAhead);
         transform.rotation = Quaternion.LookRotation(lookPoint - transform.position, Vector3.up);
     }
 }
