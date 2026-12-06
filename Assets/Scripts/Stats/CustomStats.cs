@@ -10,6 +10,12 @@ public static class CustomStats
     /// <summary>The total number of points that the player can assign.</summary>
     public const int Budget = 12;
 
+    /// <summary>
+    /// The largest number of points in one stat. The builder sets it, so that
+    /// a ship from points cannot have a larger stat than a ship from parts.
+    /// </summary>
+    public static int MaxPerStat { get; set; } = Budget;
+
     const string Prefix = "CustomPoints_";
 
     static int[] points;
@@ -26,6 +32,20 @@ public static class CustomStats
             total += points[i];
         }
         if (total > Budget) Reset();
+    }
+
+    /// <summary>Makes the saved points obey the limit for one stat. Points above the limit become unused.</summary>
+    public static void ApplyLimit()
+    {
+        Load();
+        bool changed = false;
+        for (int i = 0; i < points.Length; i++)
+        {
+            if (points[i] <= MaxPerStat) continue;
+            points[i] = MaxPerStat;
+            changed = true;
+        }
+        if (changed) Save();
     }
 
     /// <summary>The points in one stat. See <see cref="ShipStats.Get"/> for the stat numbers.</summary>
@@ -51,7 +71,7 @@ public static class CustomStats
     public static bool CanChange(int stat, int amount)
     {
         Load();
-        return points[stat] + amount >= 0 && amount <= Left;
+        return points[stat] + amount >= 0 && points[stat] + amount <= MaxPerStat && amount <= Left;
     }
 
     /// <summary>Adds points to a stat, or removes points from it. Returns false if the rules do not permit it.</summary>

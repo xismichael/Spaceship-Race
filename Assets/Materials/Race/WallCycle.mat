@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: WallCycle
+  m_Shader: {fileID: 4800000, guid: 1071732c635014c0cbadcab90260391b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Glow: 1
+    - _RateLarge: 0.12
+    - _RateSmall: 0.5
+    - _Shade: 0.55
+    - _SizeLarge: 4
+    - _SizeSmall: 0.5
+    m_Colors:
+    - _Color0: {r: 0.38, g: 0.22324999, b: 0.30020007, a: 1}
+    - _Color1: {r: 0.27169997, g: 0.2375, b: 0.38, a: 1}
+    - _Color2: {r: 0.18999998, g: 0.361, b: 0.29545003, a: 1}
+    - _Color3: {r: 0.38, g: 0.33725, b: 0.18049999, a: 1}
+    - _Color4: {r: 0.19474997, g: 0.29450002, b: 0.38, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

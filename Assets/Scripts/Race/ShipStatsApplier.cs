@@ -24,14 +24,15 @@ public class ShipStatsApplier : MonoBehaviour
     public float baseSteerResponse = 4f;
     public float steerResponsePerPoint = 0.8f;
 
-    [Header("Weight: light to heavy")]
+    [Header("Weight: the ship recovers from a hit")]
     [Tooltip("A heavy ship keeps more speed after a hit.")]
     public float baseHitSpeedScale = 0.6f;
     public float hitSpeedScalePerPoint = 0.2f;
-    [Tooltip("A heavy ship steers more slowly. Each point removes this fraction of the steer speed.")]
-    public float steerLossPerPoint = 0.03f;
-    [Tooltip("The steer speed never goes below this fraction.")]
-    public float smallestSteerScale = 0.6f;
+    [Tooltip("After a hit, the ship stays slow for this many seconds. A heavy ship accelerates again sooner.")]
+    public float baseStunSeconds = 0.5f;
+    public float stunSecondsLessPerPoint = 0.05f;
+    [Tooltip("The stun never goes below this time.")]
+    public float smallestStunSeconds = 0.1f;
 
     void Awake()
     {
@@ -47,12 +48,11 @@ public class ShipStatsApplier : MonoBehaviour
         float handling = ShipStats.PointsAboveBase(stats.handling);
         float weight = ShipStats.PointsAboveBase(stats.weight);
 
-        float steerScale = Mathf.Max(smallestSteerScale, 1f - steerLossPerPoint * weight);
-
         ship.forwardSpeed = baseForwardSpeed + forwardSpeedPerPoint * speed;
         ship.acceleration = baseAcceleration + accelerationPerPoint * acceleration;
-        ship.steerSpeed = (baseSteerSpeed + steerSpeedPerPoint * handling) * steerScale;
+        ship.steerSpeed = baseSteerSpeed + steerSpeedPerPoint * handling;
         ship.steerResponse = baseSteerResponse + steerResponsePerPoint * handling;
         ship.hitSpeedScale = baseHitSpeedScale + hitSpeedScalePerPoint * weight;
+        ship.stunSecondsAfterHit = Mathf.Max(smallestStunSeconds, baseStunSeconds - stunSecondsLessPerPoint * weight);
     }
 }

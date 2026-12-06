@@ -8005,6 +8005,7 @@ MonoBehaviour:
   path: {fileID: 1489836756}
   offset: {x: 0, y: 2.4, z: -8.5}
   lateralFollow: 0.7
+  maxLag: {x: 4.2, y: 2.4}
   followResponse: 5
   lookAhead: 20
   boostFieldOfView: 22
@@ -8858,7 +8859,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 36, y: 24, z: 6}
+  m_Size: {x: 2000, y: 2000, z: 6}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &720589302
 Transform:
@@ -10751,9 +10752,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 835674734}
-  - component: {fileID: 835674733}
-  - component: {fileID: 835674732}
   - component: {fileID: 835674731}
+  - component: {fileID: 835674735}
   m_Layer: 0
   m_Name: Barrier
   m_TagString: Untagged
@@ -10775,66 +10775,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CourseBarrier
   path: {fileID: 1489836756}
   target: {fileID: 1277461037}
-  halfSize: {x: 15.9, y: 8.9}
-  segmentLength: 5
+  seed: 7
+  flightHalfSize: {x: 14, y: 8}
+  shipHalfSize: {x: 1.9, y: 0.9}
+  gap: {x: 0.2, y: 3.5}
   extraLength: 60
---- !u!23 &835674732
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 835674730}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 73a507d8d2d2846fb9d5f6f15f4323aa, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &835674733
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 835674730}
-  m_Mesh: {fileID: 0}
+  boxSpacing: 8
+  overlap: {x: 1, y: 3}
+  thickness: {x: 5, y: 8}
+  extraBoxChance: 0.5
+  material: {fileID: 2100000, guid: 44822552314c9464297b14e8c8635ff6, type: 2}
+  windowMaterial: {fileID: 2100000, guid: dcaf60302fdf544d78eacdabc2547e44, type: 2}
+  windowPart: 0.25
+  windowGroupSize: {x: 14, y: 40}
+  viewRange: {x: 60, y: 600}
 --- !u!4 &835674734
 Transform:
   m_ObjectHideFlags: 0
@@ -10850,6 +10804,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &835674735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 835674730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f961f6a6a401f41bc93e5ee63e2296e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Obstacle
+  speedAfterHit: 8
 --- !u!1 &841403615
 GameObject:
   m_ObjectHideFlags: 0
@@ -15384,9 +15351,8 @@ MonoBehaviour:
   hitSpeedScale: 1
   steerSpeed: 18
   steerResponse: 6
-  limits: {x: 14, y: 8}
   path: {fileID: 1489836756}
-  barrierSpeedScale: 0.75
+  pathFollow: 0.7
   model: {fileID: 1846403327}
   maxRollDegrees: 35
   maxPitchDegrees: 20
@@ -15439,8 +15405,9 @@ MonoBehaviour:
   steerResponsePerPoint: 0.8
   baseHitSpeedScale: 0.6
   hitSpeedScalePerPoint: 0.2
-  steerLossPerPoint: 0.03
-  smallestSteerScale: 0.6
+  baseStunSeconds: 0.5
+  stunSecondsLessPerPoint: 0.05
+  smallestStunSeconds: 0.1
 --- !u!65 &1277461042
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -17939,6 +17906,9 @@ MonoBehaviour:
   horizontalLength: {x: 600, y: 260}
   verticalShift: {x: 10, y: 4}
   verticalLength: {x: 450, y: 200}
+  extraWidth: {x: 0, y: 6}
+  extraHeight: {x: 0, y: 4}
+  shapeLength: {x: 230, y: 95}
   straightAtGates: 50
   blendDistance: 150
 --- !u!1 &1505179960
@@ -22640,7 +22610,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 36, y: 24, z: 6}
+  m_Size: {x: 2000, y: 2000, z: 6}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1864388324
 Transform:

@@ -14,6 +14,8 @@ public class FollowCamera : MonoBehaviour
     public Vector3 offset = new Vector3(0f, 2.4f, -8.5f);
     [Tooltip("How much of the target's X and Y movement the camera follows (0 to 1).")]
     [Range(0f, 1f)] public float lateralFollow = 0.7f;
+    [Tooltip("Largest distance (X, Y) that the camera stays behind the ship, when the ship is far from the path.")]
+    public Vector2 maxLag = new Vector2(4.2f, 2.4f);
     [Tooltip("How quickly the camera catches up on X and Y. Higher is tighter.")]
     public float followResponse = 5f;
     [Tooltip("How far ahead of the target the camera looks.")]
@@ -52,7 +54,11 @@ public class FollowCamera : MonoBehaviour
     {
         Vector2 center = CenterAt(target.position.z);
         Vector2 position = new Vector2(target.position.x, target.position.y);
-        return center + (position - center) * lateralFollow;
+        // The course has no limit, so the camera never stays far behind the ship.
+        Vector2 lag = (position - center) * (1f - lateralFollow);
+        lag.x = Mathf.Clamp(lag.x, -maxLag.x, maxLag.x);
+        lag.y = Mathf.Clamp(lag.y, -maxLag.y, maxLag.y);
+        return position - lag;
     }
 
     void LateUpdate()

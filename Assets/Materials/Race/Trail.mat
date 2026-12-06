@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Barrier
-  m_Shader: {fileID: 4800000, guid: d9c22d14f776a44ac98a7ee30c31d5ae, type: 3}
+  m_Name: Trail
+  m_Shader: {fileID: 4800000, guid: c30c7ec8024cc444eab5103d67178d12, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,17 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _FarDistance: 150
-    - _FillAlpha: 0.05
-    - _Glow: 1.6
-    - _GridSize: 4
-    - _LineAlpha: 0.55
-    - _LineWidth: 0.04
-    - _NearAlpha: 0.6
-    - _NearDistance: 11
-    - _PulseLength: 60
-    - _PulseSpeed: 45
-    m_Colors:
-    - _Color: {r: 0.45, g: 0.9, b: 1, a: 1}
+    - _Glow: 1.4
+    m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

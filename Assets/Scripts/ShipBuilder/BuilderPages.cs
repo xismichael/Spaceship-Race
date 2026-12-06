@@ -25,6 +25,17 @@ public class BuilderPages : MonoBehaviour
     {
         if (partsTab != null) partsTab.onClick.AddListener(() => Show(StatsMode.Parts));
         if (pointsTab != null) pointsTab.onClick.AddListener(() => Show(StatsMode.Points));
+
+        // A ship from points cannot have a larger stat than the best ship from parts.
+        if (partsBuilder != null && partsBuilder.catalog != null)
+        {
+            ShipStats largest = partsBuilder.catalog.LargestPossible();
+            float top = 0f;
+            for (int i = 0; i < ShipStats.Count; i++) top = Mathf.Max(top, largest.Get(i));
+            CustomStats.MaxPerStat = Mathf.Max(0, Mathf.FloorToInt(top - ShipStats.Base));
+            CustomStats.ApplyLimit();
+        }
+
         Show(StatsModeSetting.Current);
     }
 

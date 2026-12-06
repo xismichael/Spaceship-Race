@@ -9,6 +9,8 @@ public class PointsPage : MonoBehaviour
     [Tooltip("One row for each stat, in this order: Top Speed, Acceleration, Handling, Weight.")]
     public StatPointRow[] rows;
     public TMPro.TMP_Text pointsLeftLabel;
+    [Tooltip("The button that starts the race. It is off while this page controls the stats and points are unused.")]
+    public UnityEngine.UI.Button startButton;
 
     [Header("Stat display")]
     [Tooltip("The stat rows, in the same order as the rows above.")]
@@ -64,12 +66,15 @@ public class PointsPage : MonoBehaviour
         }
         if (pointsLeftLabel != null) pointsLeftLabel.text = "Points left: " + CustomStats.Left;
 
+        // The player must use all points before the race, so that all ships have the same total.
+        if (startButton != null) startButton.interactable = !statsActive || CustomStats.Left == 0;
+
         if (!statsActive) return;
 
         if (statPips != null)
         {
-            // The row must be long enough for all points in one stat.
-            int length = Mathf.CeilToInt(ShipStats.Base) + CustomStats.Budget;
+            // The row must be long enough for the largest value of one stat.
+            int length = Mathf.CeilToInt(ShipStats.Base) + Mathf.Min(CustomStats.Budget, CustomStats.MaxPerStat);
             var colors = new[] { baseColor, pointsColor };
             var amounts = new float[2];
             for (int i = 0; i < statPips.Length && i < ShipStats.Count; i++)

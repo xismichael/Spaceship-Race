@@ -3,9 +3,10 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Moves the ship forward automatically along +Z while the engine is on.
-/// The player steers on X and Y inside limits around the course path.
-/// The ship follows a part of each curve of the path automatically. The
-/// player steers the remaining part to stay away from the barrier.
+/// The player steers on X and Y. The ship follows a part of each curve of
+/// the course path automatically. The player steers the remaining part.
+/// There is no limit of the position. A touch of an obstacle or of a wall
+/// box is a hit.
 /// </summary>
 public class ShipController : MonoBehaviour
 {
@@ -34,14 +35,10 @@ public class ShipController : MonoBehaviour
     public float steerSpeed = 18f;
     [Tooltip("How quickly the ship reaches the steering speed. Higher is sharper.")]
     public float steerResponse = 6f;
-    [Tooltip("Half-size of the area the ship can move in (X, Y), around the course path.")]
-    public Vector2 limits = new Vector2(14f, 8f);
-    [Tooltip("The centre line of the course. Optional: without it, the limits are around X = 0, Y = 0.")]
+    [Tooltip("The centre line of the course. Optional: without it, the ship does not follow curves.")]
     public CoursePath path;
     [Tooltip("How much of each curve the ship follows automatically. 0 = the ship flies straight. 1 = the ship stays at the same place in the tunnel.")]
     [Range(0f, 1f)] public float pathFollow = 0.7f;
-    [Tooltip("While the ship touches the barrier, its normal speed is multiplied by this value.")]
-    [Range(0.1f, 1f)] public float barrierSpeedScale = 0.75f;
 
     [Header("Visual tilt")]
     [Tooltip("Child transform that tilts with the steering. Optional.")]
@@ -51,9 +48,6 @@ public class ShipController : MonoBehaviour
 
     /// <summary>Current forward speed. Other scripts can read it.</summary>
     public float CurrentSpeed { get; private set; }
-
-    /// <summary>True while the ship pushes against the barrier.</summary>
-    public bool TouchingBarrier { get; private set; }
 
     /// <summary>True while a boost is active.</summary>
     public bool Boosting => boostTimer > 0f;
@@ -106,8 +100,14 @@ public class ShipController : MonoBehaviour
         BoostStarted?.Invoke();
     }
 
-    void OnTriggerEnter(Collider other)
+    void OnTriggerEnter(Collider other) => Touch(other);
+
+    // A ship that is still in a cluster when the safe time stops gets a new hit.
+    void OnTriggerStay(Collider other) => Touch(other);
+
+    void Touch(Collider other)
     {
+        if (safeTimer > 0f) return;
         Obstacle obstacle = other.GetComponentInParent<Obstacle>();
         if (obstacle != null) Hit(obstacle.speedAfterHit);
     }
@@ -120,7 +120,6 @@ public class ShipController : MonoBehaviour
         ShowBlink();
 
         float targetSpeed = !engineOn ? 0f : Boosting ? forwardSpeed * boostMultiplier : forwardSpeed;
-        if (TouchingBarrier) targetSpeed *= barrierSpeedScale;
         float rate = targetSpeed < CurrentSpeed ? braking : Boosting ? boostAcceleration : acceleration;
         if (stunTimer > 0f && targetSpeed > CurrentSpeed) rate = 0f;
         CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, rate * Time.deltaTime);
@@ -138,30 +137,11 @@ public class ShipController : MonoBehaviour
         position.y += steerVelocity.y * Time.deltaTime;
         position.z += CurrentSpeed * Time.deltaTime;
 
-        // Stop at the barrier and remove the speed into it. The barrier moves with the path.
-        Vector2 center = path != null ? path.CenterAt(position.z) : Vector2.zero;
-
         // The ship follows a part of the curve automatically.
+        Vector2 center = path != null ? path.CenterAt(position.z) : Vector2.zero;
         Vector2 curve = (center - centerBefore) * pathFollow;
         position.x += curve.x;
         position.y += curve.y;
-
-        Vector2 fromCenter = new Vector2(position.x, position.y) - center;
-        TouchingBarrier = false;
-        if (Mathf.Abs(fromCenter.x) > limits.x)
-        {
-            fromCenter.x = Mathf.Sign(fromCenter.x) * limits.x;
-            steerVelocity.x = 0f;
-            TouchingBarrier = true;
-        }
-        if (Mathf.Abs(fromCenter.y) > limits.y)
-        {
-            fromCenter.y = Mathf.Sign(fromCenter.y) * limits.y;
-            steerVelocity.y = 0f;
-            TouchingBarrier = true;
-        }
-        position.x = center.x + fromCenter.x;
-        position.y = center.y + fromCenter.y;
         transform.position = position;
 
         if (model != null && steerSpeed > 0f)
