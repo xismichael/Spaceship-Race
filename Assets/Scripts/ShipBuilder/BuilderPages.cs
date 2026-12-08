@@ -23,8 +23,12 @@ public class BuilderPages : MonoBehaviour
 
     void Start()
     {
-        if (partsTab != null) partsTab.onClick.AddListener(() => Show(StatsMode.Parts));
-        if (pointsTab != null) pointsTab.onClick.AddListener(() => Show(StatsMode.Points));
+        bool study = StudySession.Playing;
+        if (!study)
+        {
+            if (partsTab != null) partsTab.onClick.AddListener(() => Show(StatsMode.Parts));
+            if (pointsTab != null) pointsTab.onClick.AddListener(() => Show(StatsMode.Points));
+        }
 
         // A ship from points cannot have a larger stat than the best ship from parts.
         if (partsBuilder != null && partsBuilder.catalog != null)
@@ -36,7 +40,52 @@ public class BuilderPages : MonoBehaviour
             CustomStats.ApplyLimit();
         }
 
-        Show(StatsModeSetting.Current);
+        if (study) StartStudyVersion();
+        else Show(StatsModeSetting.Current);
+    }
+
+    /// <summary>
+    /// A study session: the participant cannot change the version.
+    /// Linked: only the parts page, with no tabs.
+    /// Separate: the stats always come from the points. The two tabs only
+    /// change the page: the parts for the look, and the points for the stats.
+    /// </summary>
+    void StartStudyVersion()
+    {
+        if (StudySession.Version == StatsMode.Parts)
+        {
+            if (partsTab != null) partsTab.gameObject.SetActive(false);
+            if (pointsTab != null) pointsTab.gameObject.SetActive(false);
+            Show(StatsMode.Parts);
+            return;
+        }
+
+        SetTab(partsTab, "Look", () => ShowPage(true));
+        SetTab(pointsTab, "Stats", () => ShowPage(false));
+
+        // The number of unused points stays visible on the two pages, because it controls the start button.
+        if (points != null && points.pointsLeftLabel != null && pointsPage != null)
+            points.pointsLeftLabel.transform.SetParent(pointsPage.transform.parent, true);
+
+        Show(StatsMode.Points);
+        ShowPage(true);
+    }
+
+    static void SetTab(Button tab, string text, UnityEngine.Events.UnityAction onClick)
+    {
+        if (tab == null) return;
+        var label = tab.GetComponentInChildren<TMPro.TMP_Text>();
+        if (label != null) label.text = text;
+        tab.onClick.AddListener(onClick);
+    }
+
+    /// <summary>Opens one page. The source of the stats does not change.</summary>
+    void ShowPage(bool parts)
+    {
+        if (partsPage != null) partsPage.SetActive(parts);
+        if (pointsPage != null) pointsPage.SetActive(!parts);
+        if (partsTab != null) partsTab.image.color = parts ? selectedColor : notSelectedColor;
+        if (pointsTab != null) pointsTab.image.color = parts ? notSelectedColor : selectedColor;
     }
 
     /// <summary>Opens one page and makes it the source of the stats.</summary>

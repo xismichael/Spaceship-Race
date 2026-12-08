@@ -2,15 +2,12 @@ using UnityEngine;
 
 /// <summary>
 /// A ring that makes the ship faster for a short time when the ship flies
-/// through its opening. Each ring works one time.
+/// through its opening. Each ring works one time. The ship sets the strength
+/// and the length of the boost.
 /// </summary>
 [RequireComponent(typeof(BoxCollider))]
 public class BoostRing : MonoBehaviour
 {
-    [Tooltip("Speed during the boost, as a multiple of the normal speed.")]
-    public float speedMultiplier = 1.6f;
-    [Tooltip("Length of the boost in seconds.")]
-    public float duration = 2f;
     [Tooltip("The ring changes to this material after use.")]
     public Material usedMaterial;
 
@@ -23,7 +20,7 @@ public class BoostRing : MonoBehaviour
         if (ship == null) return;
 
         used = true;
-        ship.Boost(speedMultiplier, duration);
+        ship.Boost();
 
         if (usedMaterial == null) return;
         foreach (MeshRenderer meshRenderer in GetComponentsInChildren<MeshRenderer>())

@@ -7,5 +7,5 @@ using UnityEngine;
 public class Obstacle : MonoBehaviour
 {
     [Tooltip("Speed of the ship after a hit, in units per second. The value is the same for a normal ship and a boosted ship, so a hit during a boost costs more.")]
-    [Min(0f)] public float speedAfterHit = 8f;
+    [Min(0f)] public float speedAfterHit = 5f;
 }

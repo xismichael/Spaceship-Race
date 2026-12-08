@@ -24,6 +24,8 @@ public class ResultScreen : MonoBehaviour
     public TMPro.TMP_Text statsText;
     public Button retryButton;
     public Button builderButton;
+    [Tooltip("Study sessions only: ends the current version. Off in the normal game.")]
+    public Button finishButton;
 
     [Header("Behaviour")]
     [Tooltip("Seconds between the finish and the panel.")]
@@ -38,6 +40,34 @@ public class ResultScreen : MonoBehaviour
         if (panel != null) panel.SetActive(false);
         if (retryButton != null) retryButton.onClick.AddListener(Retry);
         if (builderButton != null) builderButton.onClick.AddListener(BackToBuilder);
+        if (finishButton != null) finishButton.onClick.AddListener(FinishVersion);
+        ArrangeButtons(StudySession.Playing);
+    }
+
+    /// <summary>
+    /// The normal game has two buttons. A study session has three buttons in
+    /// one row, with the texts of the study.
+    /// </summary>
+    void ArrangeButtons(bool study)
+    {
+        if (finishButton != null) finishButton.gameObject.SetActive(study);
+        if (!study || retryButton == null || builderButton == null || finishButton == null) return;
+
+        Button[] buttons = { retryButton, builderButton, finishButton };
+        string[] texts = { "Race again", "Edit ship", "Finish this version" };
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            var rect = (RectTransform)buttons[i].transform;
+            rect.sizeDelta = new Vector2(244f, rect.sizeDelta.y);
+            rect.anchoredPosition = new Vector2((i - 1) * 256f, rect.anchoredPosition.y);
+            var label = buttons[i].GetComponentInChildren<TMPro.TMP_Text>();
+            if (label == null) continue;
+            label.rectTransform.sizeDelta = new Vector2(228f, label.rectTransform.sizeDelta.y);
+            label.text = texts[i];
+            label.enableAutoSizing = true;
+            label.fontSizeMax = 30f;
+            label.fontSizeMin = 18f;
+        }
     }
 
     void OnEnable()
@@ -61,11 +91,15 @@ public class ResultScreen : MonoBehaviour
     void OnRaceFinished(float seconds)
     {
         // Compare with the old best time before the new time replaces it.
-        bool hadBest = BestTime.Has(CourseSeed);
-        bool isNewBest = BestTime.Submit(CourseSeed, seconds);
+        // In a study session, the best time is that of this participant in this version only.
+        bool study = StudySession.Playing;
+        bool hadBest = study ? false : BestTime.Has(CourseSeed);
+        bool isNewBest = study ? StudySession.SubmitTime(seconds) : BestTime.Submit(CourseSeed, seconds);
+        if (study) hadBest = isNewBest;
+        float best = study ? StudySession.BestSeconds : BestTime.Get(CourseSeed);
 
         if (timeText != null) timeText.text = RaceManager.FormatTime(seconds);
-        if (bestText != null) bestText.text = "Best  " + RaceManager.FormatTime(BestTime.Get(CourseSeed));
+        if (bestText != null) bestText.text = "Best  " + RaceManager.FormatTime(best);
         if (newBestBadge != null) newBestBadge.SetActive(isNewBest && hadBest);
         if (statsText != null)
             statsText.text = "Hits  " + raceManager.HitCount + "      Boosts  " + raceManager.BoostCount;
@@ -86,11 +120,22 @@ public class ResultScreen : MonoBehaviour
 
     public void Retry()
     {
+        // A study session counts each restart of a race before the finish.
+        if (StudySession.Playing && raceManager != null && raceManager.State != RaceManager.RaceState.Finished)
+            StudySession.RaceRestarted();
+
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void BackToBuilder()
     {
+        SceneManager.LoadScene(builderScene);
+    }
+
+    /// <summary>Study sessions only: ends the current version and opens its questions.</summary>
+    public void FinishVersion()
+    {
+        StudySession.FinishVersion();
         SceneManager.LoadScene(builderScene);
     }
 

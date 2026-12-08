@@ -27,8 +27,10 @@ public class ShipController : MonoBehaviour
     public float stunSecondsAfterHit = 0.5f;
     [Tooltip("How quickly the ship reaches the boost speed, in units per second squared.")]
     public float boostAcceleration = 60f;
-    [Tooltip("Multiplies the speed that an obstacle leaves the ship with. A heavy ship has a larger value.")]
-    public float hitSpeedScale = 1f;
+    [Tooltip("Speed during a boost, as a multiple of the normal speed.")]
+    public float boostSpeedMultiplier = 1.6f;
+    [Tooltip("Length of a boost in seconds.")]
+    public float boostSeconds = 2f;
 
     [Header("Steering")]
     [Tooltip("Maximum sideways and vertical speed in units per second.")]
@@ -83,7 +85,7 @@ public class ShipController : MonoBehaviour
     public bool Hit(float speedAfterHit)
     {
         if (safeTimer > 0f || !engineOn) return false;
-        CurrentSpeed = Mathf.Min(CurrentSpeed, speedAfterHit * hitSpeedScale);
+        CurrentSpeed = Mathf.Min(CurrentSpeed, speedAfterHit);
         boostTimer = 0f;
         safeTimer = safeSecondsAfterHit;
         stunTimer = stunSecondsAfterHit;
@@ -91,12 +93,15 @@ public class ShipController : MonoBehaviour
         return true;
     }
 
-    /// <summary>Increases the speed to a multiple of the normal speed for a number of seconds.</summary>
-    public void Boost(float speedMultiplier, float seconds)
+    /// <summary>
+    /// Starts a boost. The ship sets the strength and the length of the boost,
+    /// because they come from its stats.
+    /// </summary>
+    public void Boost()
     {
         if (!engineOn) return;
-        boostMultiplier = speedMultiplier;
-        boostTimer = seconds;
+        boostMultiplier = boostSpeedMultiplier;
+        boostTimer = boostSeconds;
         BoostStarted?.Invoke();
     }
 
